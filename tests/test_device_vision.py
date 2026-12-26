@@ -27,6 +27,24 @@ def _make_canvas_rgba(
 
 
 class TestVisionPipeline(unittest.TestCase):
+    def test_png_channel_expansion_across_rows(self) -> None:
+        def chunk(kind, data):
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+        for color, channels in ((0, 1), (2, 3), (4, 2)):
+            with self.subTest(color=color):
+                rows = [bytes(range(i, i + 3 * channels)) for i in (0, 240)]
+                header = struct.pack(">IIBBBBB", 3, 2, 8, color, 0, 0, 0)
+                raw = b"".join(b"\0" + row for row in rows)
+                png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+                       + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+                expected = bytearray()
+                for row in rows:
+                    for i in range(0, len(row), channels):
+                        expected.extend(row[i:i + 3] if color == 2 else row[i:i + 1] * 3)
+                        expected.append(row[i + 1] if color == 4 else 255)
+                self.assertEqual(decode_png(png).rgba, bytes(expected))
+
     def test_lossless_png_roundtrip_and_filters(self) -> None:
         width, height = 16, 12
         rgba = _make_canvas_rgba(
