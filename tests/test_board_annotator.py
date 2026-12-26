@@ -63,10 +63,15 @@ def _make_1_1_calibration(*, perturb_checkpoint_px: float = 0.0) -> tuple[BoardC
 
 
 class BoardAnnotatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.frame_png = make_minimal_png(1600, 900, rgb=(24, 28, 36))
+
     def setUp(self) -> None:
         self.tmp = Path(self.enterContext(TemporaryDirectory()))
         self.img_1600 = self.tmp / "frame_1600x900.png"
-        self.img_1600.write_bytes(make_minimal_png(1600, 900, rgb=(24, 28, 36)))
+        self.img_1600.write_bytes(self.frame_png)
 
     def test_valid_calibration_with_real_atlas_and_profile_a_draft(self) -> None:
         atlas_before = hashlib.sha256(ATLAS_HTML.read_bytes()).hexdigest()
