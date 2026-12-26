@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from functools import cached_property
 import hashlib
 import struct
 from typing import Any
@@ -155,7 +156,7 @@ class Frame:
         if not isinstance(self.image_bytes, bytes) or len(self.image_bytes) == 0:
             raise ValueError("image_bytes 必须为非空 bytes。")
 
-    @property
+    @cached_property
     def sha256(self) -> str:
         return hashlib.sha256(self.image_bytes).hexdigest()
 
