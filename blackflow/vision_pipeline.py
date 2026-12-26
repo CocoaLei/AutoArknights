@@ -242,36 +242,16 @@ def decode_png(data: bytes) -> DecodedPngImage:
 
     if color_type == 6:
         rgba = pixels_raw
-    elif color_type == 2:
-        out = bytearray(total_pixels * 4)
-        for i in range(total_pixels):
-            s = i * 3
-            d = i * 4
-            out[d] = pixels_raw[s]
-            out[d + 1] = pixels_raw[s + 1]
-            out[d + 2] = pixels_raw[s + 2]
-            out[d + 3] = 255
-        rgba = bytes(out)
-    elif color_type == 0:
-        out = bytearray(total_pixels * 4)
-        for i in range(total_pixels):
-            g = pixels_raw[i]
-            d = i * 4
-            out[d] = g
-            out[d + 1] = g
-            out[d + 2] = g
-            out[d + 3] = 255
-        rgba = bytes(out)
-    elif color_type == 4:
-        out = bytearray(total_pixels * 4)
-        for i in range(total_pixels):
-            g = pixels_raw[i * 2]
-            a = pixels_raw[i * 2 + 1]
-            d = i * 4
-            out[d] = g
-            out[d + 1] = g
-            out[d + 2] = g
-            out[d + 3] = a
+    elif color_type in (0, 2, 4):
+        out = bytearray(b"\xff") * (total_pixels * 4)
+        if color_type == 2:
+            for channel in range(3):
+                out[channel::4] = pixels_raw[channel::3]
+        else:
+            gray = pixels_raw[::bpp]
+            out[0::4] = out[1::4] = out[2::4] = gray
+            if color_type == 4:
+                out[3::4] = pixels_raw[1::2]
         rgba = bytes(out)
     else:  # color_type == 3 (indexed palette)
         if palette is None:
