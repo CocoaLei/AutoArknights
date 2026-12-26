@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import unittest
+from unittest.mock import patch
 
 from blackflow.models import (
     ActionRecord,
@@ -19,6 +20,19 @@ from blackflow.models import (
 
 
 class ModelsTests(unittest.TestCase):
+    def test_frame_digest_reused_only_for_the_same_frame(self):
+        data = make_minimal_png()
+        digest = hashlib.sha256(data).hexdigest()
+        meta = FrameMeta("test", 2, 2, 0, 0, sha256=digest)
+        frame = Frame(meta, data)
+        with patch("blackflow.models.hashlib.sha256", wraps=hashlib.sha256) as sha:
+            self.assertEqual(frame.sha256, digest)
+            frame.verify_integrity()
+            sha.assert_called_once_with(data)
+            with self.assertRaises(ValueError):
+                Frame(meta, make_minimal_png(rgb=(1, 2, 3))).verify_integrity()
+            self.assertEqual(sha.call_count, 2)
+
     def test_failure_categories_match_design_doc(self):
         expected = {
             "识别出错",
