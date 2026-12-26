@@ -1,0 +1,25 @@
+{
+  "id": "1-1",
+  "stage": "Synthetic",
+  "status": "unverified",
+  "placements": [
+    {
+      "x": 1,
+      "y": 3,
+      "dir": "RIGHT",
+      "role": "sample"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "dir": "DOWN",
+      "role": "sample"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "dir": "UP",
+      "role": "sample"
+    }
+  ]
+}
